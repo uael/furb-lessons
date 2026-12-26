@@ -1,0 +1,22 @@
+title = "Lessons from work"
+about = "Before its past goes, an agent puts what the work taught where the next one looks, and at its start it reads which of your skills name its folder. In a project that names an owner for it, one agent also sees what comes back, changes its cause, and takes that change away again when it lowered nothing."
+size = { tokens = 13500, why = "the lessons, the counts over git, and the skill improve-work with its program" }
+
+[settings.owner]
+title = "Who looks after how the work is done"
+type = "text"
+default = ""
+about = "The agent of this project that hears what came back and changes its cause. Nobody does while this is empty. Set it in the project, not for yourself"
+
+[settings.came_back]
+title = "Ask that agent again after"
+type = "number"
+default = 3
+words = { "*" = "* things that came back" }
+about = "That agent is asked once so many things came back since its last look: commits that needed a fix soon, and tasks to which a person returned"
+
+[settings.also]
+title = "More on lessons"
+type = "text"
+default = ""
+about = "Your own words for what an agent is asked before its past goes, such as where lessons for all your projects stand"
