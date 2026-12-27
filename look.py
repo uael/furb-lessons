@@ -12,7 +12,7 @@ MEND = re.compile(r"(?i)(fix|revert|hotfix)\b")
 
 def commits(folder):
   """The last commits, the oldest first, each with who repaired it and after how many seconds."""
-  said = subprocess.run(["git", "--no-optional-locks", "-C", folder, "log", "-n", str(5 * SPAN), "--no-merges", "--reverse", "-p", "-U0", "--no-color", "--no-ext-diff", "--no-textconv", "--no-renames",
+  said = subprocess.run(["git", "--no-optional-locks", "-C", os.path.expanduser(folder), "log", "-n", str(5 * SPAN), "--no-merges", "--reverse", "-p", "-U0", "--no-color", "--no-ext-diff", "--no-textconv", "--no-renames",
     "--format=%x01%H%x02%ct%x02%s%x02%(trailers:key=Lowers,valueonly,separator=%x20)%x02"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=9)
   if said.returncode: raise RuntimeError(said.stderr.decode(errors="replace").strip())
   every, wrote = [], {}
@@ -35,17 +35,17 @@ def commits(folder):
 
 def number(name, those):
   """One number of these commits or things, or None where nothing was counted."""
-  if name == "rounds": return round(statistics.mean(one["rounds"] for one in those), 1) if those else None
+  if name == "rounds": return round(statistics.mean(len(one["words"]) for one in those), 1) if those else None
   if name == "again": return round(100 * sum(one["again"] > 0 for one in those) / len(those)) if those else None
   if name == "repaired": return round(100 * sum(bool(one["by"]) for one in those) / len(those)) if those else None
   took = [one["after"] / 60 for one in those if one["by"]]
   return round(statistics.median(took)) if took else None
 
 def came_back(folder, things, since, now):
-  """All of it. things is what a person took from a task list, each as {"title", "ended", "rounds", "again"}."""
+  """All of it. things are the tasks of the kit tasks, each with all that people said of it."""
   every = commits(folder)
   old = [one for one in every if now - one["at"] >= SOON]  # a younger one can still come back, so it counts neither way
-  things = sorted((one for one in things if one.get("ended")), key=lambda one: one["ended"])
+  things = sorted((one for one in things if one["state"] == "done"), key=lambda one: one["ended"])
   def spans(name, at=None):
     """Those before a moment and those after it, or the last two spans."""
     those, most, least, when = (things, THINGS, FEW, "ended") if name in NAMES[:2] else (old, SPAN, LEAST, "at")
@@ -61,7 +61,7 @@ def came_back(folder, things, since, now):
     how = "taken back" if f'Revert "{one["title"]}"' in titles else "too early" if len(after) < least or was is None else "lower" if (is_ or 0) < was else "not lower"
     changes.append({**one, "was": was, "is": is_, "how": how})
   back = [f"{one['hash']} {one['title']}: repaired after {one['after'] / 60:.0f} minutes by `{one['by']}`" for one in every if one["by"] and one["at"] + one["after"] > since]
-  back += [f"{one['title']}: a person came back to it {one['again']} times, after {one['rounds']} rounds" for one in things if one["again"] and one["ended"] > since]
+  back += [f"{one['title']}: a person came back to it {one['again']} times, after {len(one['words'])} rounds" for one in things if one["again"] and one["ended"] > since]
   return {"numbers": numbers, "back": back, "changes": changes}
 
 def fitting(cwd):

@@ -1,5 +1,5 @@
 """check: what the kit lessons holds, each with its planted fault. In the folder of furb: PYTHONPATH=check uv run -q --no-project -p 3.14 --with pyte python -B ../furb-lessons/check.py"""
-import importlib.util, json, pathlib, subprocess, tempfile
+import importlib.util, json, os, pathlib, subprocess, tempfile, unittest.mock
 import engine, kit, play
 
 HERE, HOUR = pathlib.Path(__file__).resolve().parent, 3600
@@ -13,9 +13,9 @@ def repository(at, commits):
 
 def looked(w, commits, things=(), since=0, now=999):
   (spec := importlib.util.spec_from_file_location("look", w.kits["lessons"] / "look.py")).loader.exec_module(look := importlib.util.module_from_spec(spec))
-  with tempfile.TemporaryDirectory() as at:
+  with tempfile.TemporaryDirectory() as at, unittest.mock.patch.dict(os.environ, HOME=at):
     repository(at, commits)
-    return look.came_back(at, [*things], since, now * HOUR)
+    return look.came_back("~", [*things], since, now * HOUR)  # as an agent can have its folder
 
 def work(many, broken, first=0, every=1.0):
   """A commit each so many hours, each with a line of its own, and a fix behind so many of them."""
@@ -40,9 +40,17 @@ def soon(w):
 
 def person(w):
   """What a person came back to counts, once it is newer than the last look"""
-  things = [{"title": "Red door", "ended": 50, "rounds": 3, "again": 1}, {"title": "Old", "ended": 5, "rounds": 1, "again": 2}, {"title": "Open", "ended": None, "rounds": 9, "again": 9}]
+  things = [{"title": title, "state": state, "ended": ended, "words": ["Paint it"] * rounds, "again": again} for title, state, ended, rounds, again in (("Red door", "done", 50, 3, 1), ("Old", "done", 5, 1, 2), ("Open", "open", None, 9, 9), ("No more", "dropped", 60, 9, 9))]
   got = looked(w, [(0, "One", "x")], things, 10)
   assert got["back"] == ["Red door: a person came back to it 1 times, after 3 rounds"] and got["numbers"]["rounds"][1] == 2, got
+
+def taken(w):
+  """The kit tasks, as it stands beside this one, says how many rounds a thing took and whether a person came back to it"""
+  born(w, [(0, "One", "x")])
+  for word in ("Paint it", "Not that red", "", "It is pale", ""):
+    w.do_look("", "tasks", "change", ["Red door", {"make": True, "state": "open", "say": ["@ada", word]} if word else {"state": "done", "by": "main"}])
+  got = w.go("print(await trend())")
+  assert "Rounds until a person takes a thing |  | 3 |" in got and "came back to, of 100 |  | 100 |" in got, got
 
 def lowered(w):
   """A change that names a number is judged by the commits before it and after it"""
@@ -84,7 +92,7 @@ def told_once(w):
 
 def before(w):
   """What an agent is asked before its past goes holds the words of its person"""
-  assert born(w, []).heap.furb.kits["lessons"]["BEFORE"]().endswith("as you commit your work. Mine too.")
+  assert born(w, []).heap.furb.kits["lessons"]["BEFORE"]().endswith("with your next commit. Mine too.")
 
 def unasked(w):
   """A rule that a person asked for, or one in a copy below /tmp, is not told as learned, and one that the agent wrote by itself is"""
@@ -105,7 +113,7 @@ def names(w):
   look = json.loads(json.dumps(w.do_look("", "lessons", "fitting", ["."])))
   assert look == [["z-ada", "a-shop", "all", "red"], None], look
 
-LAWS = {young: ('>= SOON]', '>= SOON or one["by"]]'), soon: ("MEND.match(title) and ", ""), person: ('one["ended"] > since', "True"), lowered: ("(is_ or 0) < was", "True"), alone: ("while settings[\"owner\"] == me.name", "while True"),
+LAWS = {young: ('>= SOON]', '>= SOON or one["by"]]'), soon: [("MEND.match(title) and ", ""), ("os.path.expanduser(folder)", "folder")], person: ('one["ended"] > since', "True"), lowered: ("(is_ or 0) < was", "True"), alone: ("while settings[\"owner\"] == me.name", "while True"),
   few: ('< settings["came_back"]', "< 0"), compacted: ("vars(me).setdefault(", "{}.setdefault("), told_once: (' and one["hash"] not in mine["told"]', ""), before: ('{settings["also"]}', ""), names: ("if links & own", "if links"),
   unasked: [('value[0].startswith("/tmp/")', "0"), ("if not re.search(r\"\\bskill", "if 1 or re.search(r\"\\bskill")]}
 
@@ -140,4 +148,6 @@ read fitting_skills = ['shop']""", ("lambda: _fitting()", "lambda: None")),
 
 if __name__ == "__main__":
   kit.prove(str(HERE), LAWS)
+  if beside := next((str(one) for one in (HERE.parent / "furb-tasks", HERE.parent / "tasks") if one.exists()), ""): kit.prove(f"{HERE} {beside}", {taken: ('"tasks" in kits', '"rows" in kits')})
+  else: print(f"Not played: {taken.__doc__}, since no kit tasks lies in {HERE.parent}")
   play.prove(HERE, REAL)

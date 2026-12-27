@@ -6,10 +6,10 @@ async def _fitting():
   return "skills" in kits and [name for name in await call("look", "lessons", "fitting", [me.cwd]) if name not in me.skills]
 
 def BEFORE():
-  return f"""First write down what this work taught, for whoever works here next. Begin with the rule files and skills that you were given: which line was wrong, which was there for nothing, which one did you miss when you needed it? Change that line. Then take what a person corrected or said twice, a cause that was hard to find and a way that failed. Put each into the first of these that can hold it: code in which the mistake has no place, a refusal of one line, a check, the nearest line of the rule file of that folder or of the skill of that task. Say it there better than before. A text loses at least as much as it wins, and holds no story, date or name. Others write there too, so read a file right before you change it. When nothing is worth a line, write none. Commit it as you commit your work. {settings["also"]}""".strip()
+  return f"""First write down what this work taught, for whoever works here next. Begin with the rule files and skills that you were given: which line was wrong, which was there for nothing, which one did you miss when you needed it? Change that line. Then take what a person corrected or said twice, a cause that was hard to find and a way that failed. Put each into the first of these that can hold it: code in which the mistake has no place, a refusal of one line, a check, the nearest line of the rule file of that folder or of the skill of that task. Say it there better than before. A text loses at least as much as it wins, and holds no story, date or name. Others write there too, so read a file right before you change it. When nothing is worth a line, write none. It goes with your next commit. {settings["also"]}""".strip()
 
 async def _look(since):
-  things = await rows() if "rows" in kits.get("tasks", ()) else []
+  things = await call("look", "tasks", "tasks", ['"ended"']) if "tasks" in kits else []
   return await call("look", "lessons", "came_back", [me.cwd, things, since, loop.time()])
 
 def _table(got):
