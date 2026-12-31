@@ -33,9 +33,11 @@ def commits(folder):
     every.append(one)
   return every
 
+def rounds(one): return len(one.get("from", []))  # how often a person spoke of it
+
 def number(name, those):
   """One number of these commits or things, or None where nothing was counted."""
-  if name == "rounds": return round(statistics.mean(len(one["words"]) for one in those), 1) if those else None
+  if name == "rounds": return round(statistics.mean(rounds(one) for one in those), 1) if those else None
   if name == "again": return round(100 * sum(one["again"] > 0 for one in those) / len(those)) if those else None
   if name == "repaired": return round(100 * sum(bool(one["by"]) for one in those) / len(those)) if those else None
   took = [one["after"] / 60 for one in those if one["by"]]
@@ -61,7 +63,7 @@ def came_back(folder, things, since, now):
     how = "taken back" if f'Revert "{one["title"]}"' in titles else "too early" if len(after) < least or was is None else "lower" if (is_ or 0) < was else "not lower"
     changes.append({**one, "was": was, "is": is_, "how": how})
   back = [f"{one['hash']} {one['title']}: repaired after {one['after'] / 60:.0f} minutes by `{one['by']}`" for one in every if one["by"] and one["at"] + one["after"] > since]
-  back += [f"{one['title']}: a person came back to it {one['again']} times, after {len(one['words'])} rounds" for one in things if one["again"] and one["ended"] > since]
+  back += [f"{one['title']}: a person came back to it {one['again']} times, after {rounds(one)} rounds" for one in things if one["again"] and one["ended"] > since]
   return {"numbers": numbers, "back": back, "changes": changes}
 
 def fitting(cwd):

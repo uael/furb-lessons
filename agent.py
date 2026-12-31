@@ -1,8 +1,11 @@
-"""lessons: fitting_skills names the skills of this folder, to turn on by skill(name) before a task that needs one, and trend() says whether the work here gets better."""
-FIRST = {"fitting_skills": lambda: _fitting()}
+"""lessons: fitting_skills() names the skills of this folder, to turn on by skill(name) before a task that needs one, and trend() says whether the work here gets better."""
+async def HERE():
+  if await fitting_skills(): yield "# Skills that fit this folder and are off\n(fitting := await fitting_skills())"
+if "sets_up" not in __builtins__: FIRST = {"fitting": lambda: fitting_skills()}  # for furb 0.5
 _SAYS = {"rounds": "Rounds until a person takes a thing", "again": "Things that he came back to, of 100", "repaired": "Commits that a fix followed within six hours, of 100", "minutes": "Minutes until that fix", "grew": "Lines that came, less those that went"}
 
-async def _fitting():
+async def fitting_skills():
+  """The skills that fit what lies in this folder and are off."""
   return "skills" in kits and [name for name in await call("look", "lessons", "fitting", [me.cwd]) if name not in me.skills]
 
 def BEFORE():
@@ -19,7 +22,7 @@ def _table(got):
   return "\n".join(lines + [f"| {one['hash']} {one['title']} | {one['lowers']} | {cell(one['was'])} | {cell(one['is'])} | {one['how']} |" for one in got["changes"][-8:]])
 
 async def trend() -> str:
-  """Whether the work in this folder gets better, in four numbers over the last 100 commits and those before, with each change to how it is done. Say it to a person in one plain sentence, then the table."""
+  """Whether the work in this folder gets better, in up to five numbers over the last 100 commits and those before, with each change to how it is done. Say it to a person in one plain sentence, then the table."""
   return _table(await _look(loop.time()))
 
 async def _watch():
@@ -50,11 +53,13 @@ def _work(got, failed):
 4. Commit it with the last line `Lowers: repaired`, or rounds, again or minutes: the number that it shall lower. That is counted by itself, and you hear when it did not fall. A change that stands in no file is an empty commit that says it.
 Leave alone what a person set: a bound, a goal, a limit of cost, his sessions and his files. Answer with the cause and the change in two sentences, or with why nothing is shared."""])
 
+_told = set()  # his last words with each file that a row named since: the past can be cut in between
 @on("done")
 def _learned(id, value, *_):
-  """A person sees in a row that an agent wrote down by itself what others will read. What he asked for is no news, and nobody works in a copy below /tmp."""
+  """A person sees in a row, once for each file until he speaks again, that an agent wrote down by itself what others will read. What he asked for is no news, and nobody works in a copy below /tmp."""
   if id[:5] != "write" or not value or value[0].startswith("/tmp/") or not re.search(r"(AGENTS|CLAUDE|SKILL)(\.local)?\.md$", value[0]): return
   asked = next((text for who, text in reversed(history) if who[:1] == "@"), "").lower()
-  if not re.search(r"\bskill|\b(agents|claude)\b.{0,6}\.md", asked): tell("lessons", f"Learned: the next one who works there reads {value[0]}")
+  if (asked, value[0]) in _told or re.search(r"\bskill|\b(agents|claude)\b.{0,6}\.md", asked): return
+  _told.add((asked, value[0])); tell("lessons", f"Learned: the next one reads it in {'/'.join(value[0].split('/')[-2:])}")
 
 start(_watch)

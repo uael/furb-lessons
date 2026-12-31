@@ -1,28 +1,37 @@
-# Lessons from work, a kit of [furb](https://github.com/uael/furb2)
+# Lessons
 
-What the work taught stands where the next one looks, and the way of working changes when the same kind of fault comes back. In [furb](https://github.com/uael/furb2) an agent keeps its Python over a compact, but not what it read. So it writes the lesson down first.
+Writes what an agent learned into your rules and skills. It does so before the agent forgets older work, so that the next one knows it. Ask whether the work gets better, and it counts how many recent commits needed a fix.
 
-To begin, type `/install uael/furb-lessons`.
+It's a kit for [furb](https://github.com/uael/furb). In a session, type:
 
-- **Before its past goes**, an agent puts what a person corrected, a cause that was hard to find and a wrong line of a rule file into the first place that can hold it: code, a check, the nearest line of `AGENTS.md` or of a skill. A text loses at least as much as it wins. One row in the window says so: `Learned: the next one who works there reads AGENTS.md`.
-- **At its start** an agent reads which of your skills in `~/.agents/skills` name its folder, and turns on only what its task needs. A skill names an organization, a repository or a branch, and is told behind its parent:
-
-  ```yaml
-  metadata:
-    parent: my-org
-    github: https://github.com/my-org/my-project
-  ```
-- **Once an hour** one agent of a project looks at what came back: commits that a `fix` followed within six hours and, with the kit [tasks](https://github.com/uael/furb-tasks), things to which you had to return. No model is asked for that. From three on, the agent seeks the cause that they share and changes how the work is done, in a commit whose last line is `Lowers: repaired`. When the number did not fall over the next 30 to 100 commits, it takes the change back.
-- **Ask whether the work gets better**, and it says so in a sentence and a table.
-
-Nobody looks each hour until you name who does, in `furb.toml` in the private folder of the project, `~/.furb/home/projects/<project>/`:
-
-```toml
-[kits.lessons]
-owner = "main"  # the name of a session of this project
-came_back = 3   # how many things bring a look
+```
+/install lessons
 ```
 
-`also`, in your own `furb.toml`, adds your words to what each agent is asked before its past goes, such as where lessons for all your projects stand.
+## What gets written down
 
-`agent.py` holds what an agent reads and does, `look.py` what git and your skills say, and `check.py` each of these promises with a planted fault. In the folder of furb: `PYTHONPATH=check uv run -q --no-project -p 3.14 --with pyte python -B ~/.furb/home/kits/lessons/check.py`
+When a session gets too long, the agent has to drop most of what it read. Right before that, it goes through the work once more. What did you correct? Which cause was hard to find? Which line in `AGENTS.md` was wrong? Then it fixes that line, adds a check, or changes the code so that the mistake can't happen again.
+
+You don't have to do anything. The conversation says `Learned: the next one reads it in shop/AGENTS.md`, and the edit waits for your next commit. To add an instruction of your own, such as where lessons for all your projects go, open `/config` and look for `What else to write down`.
+
+## Skills for this repository
+
+A skill in `~/.agents/skills` can say where it belongs. Every agent that starts there is then told its name:
+
+```yaml
+metadata:
+  github: https://github.com/my-org/my-project
+```
+
+The address of an organization or a branch works too. If a skill builds on another one, add `parent: my-org` beside it: the agent is then told about `my-org` first.
+
+## Does the work get better?
+
+Ask the agent. It compares your last 100 commits with the 100 before them: how many needed a fix within six hours, how long that took, and how much the code grew. If you have the kit [tasks](https://github.com/uael/furb-tasks), it also counts how often you had to come back to something.
+
+One agent can act on this. Name it in `/config`, `Agent that improves the work`, for the project. Once three pieces of work needed a fix, or had you come back to them, it looks for the cause they share and changes how the work is done. If that happens just as often 30 to 100 commits later, it reverts the change.
+
+## Limits
+
+- The numbers need a git repository. Only commits that begin with `fix`, `revert` or `hotfix` count as a fix.
+- Its license is Apache 2.0. furb itself has the AGPL 3.

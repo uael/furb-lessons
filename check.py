@@ -40,15 +40,15 @@ def soon(w):
 
 def person(w):
   """What a person came back to counts, once it is newer than the last look"""
-  things = [{"title": title, "state": state, "ended": ended, "words": ["Paint it"] * rounds, "again": again} for title, state, ended, rounds, again in (("Red door", "done", 50, 3, 1), ("Old", "done", 5, 1, 2), ("Open", "open", None, 9, 9), ("No more", "dropped", 60, 9, 9))]
+  things = [{"title": title, "state": state, "ended": ended, "from": ["one:1"] * rounds, "again": again} for title, state, ended, rounds, again in (("Red door", "done", 50, 3, 1), ("Old", "done", 5, 1, 2), ("Open", "open", None, 9, 9), ("No more", "dropped", 60, 9, 9))]
   got = looked(w, [(0, "One", "x")], things, 10)
   assert got["back"] == ["Red door: a person came back to it 1 times, after 3 rounds"] and got["numbers"]["rounds"][1] == 2, got
 
 def taken(w):
   """The kit tasks, as it stands beside this one, says how many rounds a thing took and whether a person came back to it"""
   born(w, [(0, "One", "x")])
-  for word in ("Paint it", "Not that red", "", "It is pale", ""):
-    w.do_look("", "tasks", "change", ["Red door", {"make": True, "state": "open", "say": ["@ada", word]} if word else {"state": "done", "by": "main"}])
+  for n, word in enumerate(("Paint it", "Not that red", "", "It is pale", "")):
+    w.do_look("", "tasks", "change", ["Red door", {"make": True, "state": "open", "want": word, "from": [f"one:{n}"]} if word else {"state": "done", "by": "main"}])
   got = w.go("print(await trend())")
   assert "Rounds until a person takes a thing |  | 3 |" in got and "came back to, of 100 |  | 100 |" in got, got
 
@@ -95,10 +95,12 @@ def before(w):
   assert born(w, []).heap.furb.kits["lessons"]["BEFORE"]().endswith("with your next commit. Mine too.")
 
 def unasked(w):
-  """A rule that a person asked for, or one in a copy below /tmp, is not told as learned, and one that the agent wrote by itself is"""
+  """A rule that a person asked for, or one in a copy below /tmp, is not told as learned, and one that the agent wrote by itself is, once for each file until he speaks again"""
   born(w, [])
-  row, wrote = "Learned: the next one who works there reads", lambda path: w.go(f"await write({path!r}, 'Tests run by unittest')")
-  w.say("Go on"); assert row in wrote("AGENTS.md"), w.past()
+  row, wrote = "Learned: the next one reads it in", lambda path: w.go(f"await write({path!r}, 'Tests run by unittest')")
+  w.say("Go on"); assert f"{row} b/AGENTS.md" in wrote("a/b/AGENTS.md"), w.past()
+  assert row not in wrote("a/b/AGENTS.md"), w.past()
+  w.say("Go on with it"); assert row in wrote("a/b/AGENTS.md"), w.past()
   w.do_write = lambda id, path, text, *_: ([path, text], None)  # a play writes nothing below /tmp
   assert row not in wrote("/tmp/copy/AGENTS.md"), w.past()
   del w.do_write
@@ -115,7 +117,7 @@ def names(w):
 
 LAWS = {young: ('>= SOON]', '>= SOON or one["by"]]'), soon: [("MEND.match(title) and ", ""), ("os.path.expanduser(folder)", "folder")], person: ('one["ended"] > since', "True"), lowered: ("(is_ or 0) < was", "True"), alone: ("while settings[\"owner\"] == me.name", "while True"),
   few: ('< settings["came_back"]', "< 0"), compacted: ("vars(me).setdefault(", "{}.setdefault("), told_once: (' and one["hash"] not in mine["told"]', ""), before: ('{settings["also"]}', ""), names: ("if links & own", "if links"),
-  unasked: [('value[0].startswith("/tmp/")', "0"), ("if not re.search(r\"\\bskill", "if 1 or re.search(r\"\\bskill")]}
+  unasked: [('value[0].startswith("/tmp/")', "0"), ("or re.search(r\"\\bskill", "or 0 and re.search(r\"\\bskill"), ("(asked, value[0]) in _told or ", "")]}
 
 REAL = {
   "row": ("""lessons window 9 | When an agent recorded what it learned one row says so
@@ -123,7 +125,7 @@ model await write("AGENTS.md", "The tests run by unittest")
 open
 type Go on
 key enter
-see/20 Learned: the next one who works there reads""", ("Learned: ", "")),
+see/20 Learned: the next one reads it in""", ("Learned: ", "")),
   "before": ("""lessons real 9 | Before a compact an agent puts what it learned into the file or skill where the next one looks
 open
 type Hello
@@ -143,7 +145,7 @@ see Commits that a fix followed""", ("Commits that a fix followed", "Commits")),
 $ mkdir -p ../u/.agents/skills/shop; printf -- '---\\nname: shop\\ndescription: The shop\\nmetadata:\\n  github: https://github.com/ada/shop\\n---\\nText\\n' > ../u/.agents/skills/shop/SKILL.md; git init -q; git remote add origin https://github.com/ada/shop
 do {"do": "begin", "folder": "$P", "name": "two"}
 do {"do": "say", "in": "two", "text": "Hello"}
-read fitting_skills = ['shop']""", ("lambda: _fitting()", "lambda: None")),
+read fitting = ['shop']""", ("if await fitting_skills()", "if 0")),
 }
 
 if __name__ == "__main__":
