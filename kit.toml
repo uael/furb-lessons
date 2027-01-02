@@ -13,7 +13,7 @@ title = "Tell that agent after"
 type = "number"
 default = 3
 words = { "*" = "* things that came back" }
-about = "It is asked once so many things came back since it last looked: commits that soon needed a fix, and tasks that you had to open again"
+about = "It is asked, once a day at most, when so many things came back: commits that soon needed a fix, and tasks that you had to open again"
 
 [settings.also]
 title = "What else to write down"
